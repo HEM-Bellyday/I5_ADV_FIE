@@ -1,0 +1,14 @@
+services:
+  voice:
+    build: .
+    ports: ["127.0.0.1:8080:8000"]
+    volumes:
+      - "${MODEL_ROOT:-./models}/Spark_TTS_2000_v3/final_adapter:/models/Spark_TTS_2000_v3/final_adapter:ro"
+      - "${MODEL_ROOT:-./models}/Spark_TTS_2000_v1/prepared_pairs.jsonl:/models/Spark_TTS_2000_v1/prepared_pairs.jsonl:ro"
+      - base:/cache
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 20s
+      start_period: 10m
+volumes:
+  base:

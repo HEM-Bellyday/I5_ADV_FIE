@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>KaRean · Khmer voice</title>
+<style>body{margin:12vh auto;padding:0 6%;max-width:640px;background:#f3f7fb;color:#153254;font:17px system-ui}small{color:#126969;font-weight:700;letter-spacing:2px}h1{font-size:40px}textarea,audio{display:block;width:100%;box-sizing:border-box;margin:22px 0}textarea{border:1px solid #bbced9;border-radius:14px;padding:20px;font:22px/1.9 system-ui}button,a{background:#115d65;color:white;padding:13px 22px;border:0;border-radius:25px;font:bold 16px system-ui;cursor:pointer}button:disabled{opacity:.5}a{background:none;color:#115d65}</style>
+<small>KAREAN  /  SPARK-TTS V3</small><h1>Khmer text to speech</h1>
+<label for=t>Enter a short Khmer sentence</label>
+<textarea id=t lang=km rows=4 maxlength=240>សួស្តីកូនៗ! ថ្ងៃនេះយើងរៀនគណិតវិទ្យា។</textarea>
+<button id=b>Generate speech</button><a id=d hidden download=khmer.wav>Download WAV</a>
+<p id=statusText role=status></p><audio controls id=player></audio>
+<script>
+b.onclick=async()=>{
+ b.disabled=true;d.hidden=true;statusText.textContent='Generating on CPU…';
+ try{
+ const r=await fetch('/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t.value})});
+ if(!r.ok)throw Error(await r.text());
+ if(player.src)URL.revokeObjectURL(player.src);
+ player.src=d.href=URL.createObjectURL(await r.blob());d.hidden=false;
+ statusText.textContent=r.headers.get('X-Natural-Stop')==='True'?'Ready to play':'Token limit reached. Try a shorter sentence.';
+ }catch(e){statusText.textContent=e.message}finally{b.disabled=false}
+}
+</script>
